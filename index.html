@@ -1,164 +1,484 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>to do list</title>
+<title>My Personal Planner</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0b1220;color:#eef3ff;font-family:Arial,sans-serif;padding:20px}
+body{margin:0;background:#0b1220;color:#eef3ff;font-family:Arial,sans-serif;padding:18px}
 header{display:flex;justify-content:space-between;align-items:center}
-h1{font-size:27px}
-small{color:#9eacc5}
-.card{background:#17243a;border:1px solid #293a56;border-radius:17px;padding:17px;margin:17px 0}
-h2{font-size:18px;margin-top:0}
+h1{font-size:26px;margin:7px 0}
+h2{font-size:18px}
+small,.muted{color:#9eacc5}
+.card{background:#17243a;border:1px solid #293a56;border-radius:17px;padding:17px;margin:16px 0}
 input,button{font:inherit;border-radius:10px;padding:12px;border:0}
 input{background:#263650;color:white;width:100%;margin:6px 0}
 button{background:#477cff;color:white;font-weight:bold;cursor:pointer;margin:5px 0}
-.task{display:flex;align-items:center;gap:10px;border-bottom:1px solid #33445e;padding:12px 0}
-.task input{width:20px}
-.task span{flex:1}
+.secondary{background:#33445e}
+.profile{display:flex;align-items:center;gap:13px}
+.avatar{width:55px;height:55px;border-radius:50%;background:#334d77;display:grid;place-items:center;font-size:28px}
+.progress{height:10px;background:#33445e;border-radius:20px;overflow:hidden}
+.bar{height:100%;background:#5c91ff;width:0%;transition:width .2s}
+.task{padding:14px 0;border-bottom:1px solid #33445e}
+.tasktop{display:flex;align-items:center;gap:9px}
+.tasktop span{flex:1;overflow-wrap:anywhere}
+.tasktop input{width:20px;margin:0}
 .done{text-decoration:line-through;color:#8997ae}
-.progress{height:12px;background:#33445e;border-radius:20px;overflow:hidden}
-#bar{height:100%;background:#5c91ff;width:0%}
-nav{display:flex;justify-content:space-around;position:sticky;bottom:0;background:#101b2d;padding:12px;margin:20px -20px -20px}
-nav button{background:transparent}
+.task input[type=range]{padding:0;accent-color:#5c91ff}
+.taskmeta{font-size:12px;color:#9eacc5;line-height:1.8}
+.sectionhead{display:flex;justify-content:space-between;align-items:center}
+.tag{font-size:11px;background:#263d60;padding:6px 9px;border-radius:20px;color:#a9c8ff}
+.schedule{padding:11px 0;border-bottom:1px solid #33445e}
+.schedule b{color:#83aaff}
+nav{display:flex;justify-content:space-around;position:sticky;bottom:0;background:#101b2d;padding:10px;margin:18px -18px -18px}
+nav button{background:transparent;font-size:12px}
+.hidden{display:none}
 </style>
 </head>
+
 <body>
+
 <header>
 <div>
 <small>YOUR PERSONAL PLANNER</small>
-<h1>to do list ✦</h1>
+<h1>My Planner ✦</h1>
 </div>
 <div>🌙</div>
 </header>
 
-<div class="card">
-<small>TODAY'S OVERVIEW</small>
-<h2 id="date"></h2>
-<p><span id="count">0</span> tasks completed</p>
-<div class="progress"><div id="bar"></div></div>
-<p id="percent">0% completed</p>
+<!-- PROFILE -->
+<div class="card" id="profile">
+ <div class="profile">
+  <div class="avatar" id="avatarDisplay">👤</div>
+  <div>
+   <small>WELCOME BACK</small>
+   <h2 id="nameDisplay">My Profile</h2>
+   <small id="profileDate"></small>
+  </div>
+ </div>
+
+ <input id="profileName" placeholder="Enter your name">
+ <input id="profileAvatar" placeholder="Choose an emoji e.g. 🐯">
+ <button onclick="saveProfile()">Save Profile</button>
 </div>
 
+<!-- OVERVIEW -->
 <div class="card">
-<h2>＋ Add a task</h2>
-<input id="taskInput" placeholder="What do you need to do?">
-<button onclick="addTask()">Add task</button>
-<div id="tasks"></div>
+ <small>TODAY'S OVERVIEW</small>
+ <h2 id="todayDate"></h2>
+ <p><span id="completed">0</span> tasks completed</p>
+ <div class="progress"><div class="bar" id="mainBar"></div></div>
+ <p id="overallPercent">0% completed</p>
+ <p class="muted" id="remaining">0 tasks remaining</p>
 </div>
 
-<div class="card">
-<h2>📚 Study progress</h2>
-<p>Today's target (hours)</p>
-<input id="target" type="number" min="0.25" step="0.25" value="3">
-<p>Hours completed</p>
-<input id="actual" type="number" min="0" step="0.25" value="0">
-<input id="slider" type="range" min="0" max="12" step="0.25" value="0">
-<h2 id="studyPercent">0% of target</h2>
-<p id="studyText">0 / 3 hours completed</p>
-<button onclick="saveStudy()">Save progress</button>
+<!-- EVERYDAY -->
+<div class="card" id="everyday">
+ <div class="sectionhead">
+  <h2>☀️ Everyday</h2>
+  <span class="tag">Repeats daily</span>
+ </div>
+ <p class="muted">Your regular daily routine.</p>
+
+ <input id="dailyInput" placeholder="Add a daily task (e.g. Study)">
+ <p class="muted">Start time (optional)</p>
+ <input type="time" id="dailyStart">
+ <p class="muted">Deadline (optional)</p>
+ <input type="time" id="dailyDeadline">
+ <p class="muted">Reminder time (optional)</p>
+ <input type="time" id="dailyReminder">
+ <button onclick="addDaily()">＋ Add Everyday Task</button>
+
+ <div id="dailyTasks"></div>
 </div>
 
+<!-- OCCASIONAL -->
+<div class="card" id="occasional">
+ <div class="sectionhead">
+  <h2>📌 Occasional</h2>
+  <span class="tag">One time</span>
+ </div>
+ <p class="muted">Tasks that you don't need to do every day.</p>
+
+ <input id="onceInput" placeholder="e.g. Clean the house">
+ <p class="muted">Start date & time</p>
+ <input type="datetime-local" id="onceStart">
+ <p class="muted">Deadline</p>
+ <input type="datetime-local" id="onceDeadline">
+ <p class="muted">Reminder time</p>
+ <input type="datetime-local" id="onceReminder">
+ <button onclick="addOnce()">＋ Add Occasional Task</button>
+
+ <div id="onceTasks"></div>
+</div>
+
+<!-- SCHEDULE -->
+<div class="card" id="scheduleSection">
+ <h2>◷ Today's Schedule</h2>
+ <div id="schedule"></div>
+</div>
+
+<!-- REPORT -->
 <div class="card">
-<h2>📊 Your productivity</h2>
-<p id="report">Complete tasks and record study hours to see your progress.</p>
+ <h2>📊 Productivity</h2>
+ <p id="report">Start completing your tasks!</p>
+ <p class="muted" id="dailyStats"></p>
 </div>
 
 <nav>
-<button onclick="window.scrollTo(0,0)">⌂ Home</button>
-<button onclick="document.getElementById('taskInput').focus()">☑ Tasks</button>
-<button onclick="document.getElementById('slider').scrollIntoView({behavior:'smooth'})">◷ Progress</button>
-<button onclick="document.getElementById('report').scrollIntoView({behavior:'smooth'})">▤ Reports</button>
+ <button onclick="window.scrollTo(0,0)">⌂ Home</button>
+ <button onclick="document.getElementById('everyday').scrollIntoView({behavior:'smooth'})">☀️ Everyday</button>
+ <button onclick="document.getElementById('occasional').scrollIntoView({behavior:'smooth'})">📌 Tasks</button>
+ <button onclick="document.getElementById('profile').scrollIntoView({behavior:'smooth'})">👤 Profile</button>
 </nav>
 
 <script>
-let tasks=JSON.parse(localStorage.getItem('tasks')||'[]');
-let study=JSON.parse(localStorage.getItem('study')||'{"target":3,"actual":0}');
+const get=(key,def)=>JSON.parse(localStorage.getItem(key)||JSON.stringify(def));
+const put=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
 
-document.getElementById('date').textContent=
-new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
+let profile=get('plannerProfile',{name:'My Profile',avatar:'👤'});
+let dailyTemplates=get('dailyTemplates',[]);
+let dailyHistory=get('dailyHistory',{});
+let occasional=get('occasionalTasks',[]);
 
-function saveTasks(){
-localStorage.setItem('tasks',JSON.stringify(tasks));
-render();
+const today=()=>{
+ let d=new Date();
+ return d.getFullYear()+'-'+
+ String(d.getMonth()+1).padStart(2,'0')+'-'+
+ String(d.getDate()).padStart(2,'0');
+};
+
+let day=today();
+
+function dailyRecord(id){
+ if(!dailyHistory[day])dailyHistory[day]={};
+ if(!dailyHistory[day][id]){
+  dailyHistory[day][id]={
+   progress:0,notified:false,deadlineNotified:false
+  };
+ }
+ return dailyHistory[day][id];
 }
 
-function addTask(){
-let input=document.getElementById('taskInput');
-let name=input.value.trim();
-if(!name)return;
-tasks.push({name,done:false});
-input.value='';
-saveTasks();
+function saveProfile(){
+ profile.name=document.getElementById('profileName').value.trim()||'My Profile';
+ profile.avatar=document.getElementById('profileAvatar').value.trim()||'👤';
+ put('plannerProfile',profile);
+ render();
 }
 
-function toggleTask(i){
-tasks[i].done=!tasks[i].done;
-saveTasks();
+function addDaily(){
+ let name=document.getElementById('dailyInput').value.trim();
+ if(!name)return alert('Enter a task name');
+
+ let start=document.getElementById('dailyStart').value;
+ let deadline=document.getElementById('dailyDeadline').value;
+ let reminder=document.getElementById('dailyReminder').value;
+
+ if(start&&deadline&&deadline<start)
+  return alert('Deadline cannot be before start time');
+
+ if(reminder&&deadline&&reminder>deadline)
+  return alert('Reminder should be before deadline');
+
+ dailyTemplates.push({
+  id:Date.now().toString()+Math.random().toString(16).slice(2),
+  name,start,deadline,reminder
+ });
+
+ put('dailyTemplates',dailyTemplates);
+ document.getElementById('dailyInput').value='';
+ document.getElementById('dailyStart').value='';
+ document.getElementById('dailyDeadline').value='';
+ document.getElementById('dailyReminder').value='';
+ render();
+}
+
+function addOnce(){
+ let name=document.getElementById('onceInput').value.trim();
+ if(!name)return alert('Enter a task name');
+
+ let start=document.getElementById('onceStart').value;
+ let deadline=document.getElementById('onceDeadline').value;
+ let reminder=document.getElementById('onceReminder').value;
+
+ if(start&&deadline&&new Date(deadline)<new Date(start))
+  return alert('Deadline cannot be before start time');
+
+ if(reminder&&deadline&&new Date(reminder)>new Date(deadline))
+  return alert('Reminder should be before deadline');
+
+ occasional.push({
+  id:Date.now().toString()+Math.random().toString(16).slice(2),
+  name,start,deadline,reminder,
+  progress:0,notified:false,deadlineNotified:false
+ });
+
+ put('occasionalTasks',occasional);
+ document.getElementById('onceInput').value='';
+ document.getElementById('onceStart').value='';
+ document.getElementById('onceDeadline').value='';
+ document.getElementById('onceReminder').value='';
+ render();
+}
+
+function updateDaily(id,value){
+ dailyRecord(id).progress=Number(value);
+ put('dailyHistory',dailyHistory);
+ render();
+}
+
+function updateOnce(id,value){
+ let t=occasional.find(x=>x.id===id);
+ if(!t)return;
+ t.progress=Number(value);
+ put('occasionalTasks',occasional);
+ render();
+}
+
+function removeDaily(id){
+ if(!confirm('Remove this daily task permanently?'))return;
+ dailyTemplates=dailyTemplates.filter(t=>t.id!==id);
+ put('dailyTemplates',dailyTemplates);
+ render();
+}
+
+function removeOnce(id){
+ occasional=occasional.filter(t=>t.id!==id);
+ put('occasionalTasks',occasional);
+ render();
+}
+
+function fmtTime(time){
+ if(!time)return 'Not set';
+ let [h,m]=time.split(':');
+ let d=new Date();
+ d.setHours(Number(h),Number(m));
+ return d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+}
+
+function fmtDate(value){
+ if(!value)return 'Not set';
+ return new Date(value).toLocaleString('en-IN',{
+  day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'
+ });
+}
+
+function createTaskCard(t,isDaily){
+ let progress=isDaily?dailyRecord(t.id).progress:t.progress;
+ let div=document.createElement('div');
+ div.className='task';
+
+ let top=document.createElement('div');
+ top.className='tasktop';
+
+ let check=document.createElement('input');
+ check.type='checkbox';
+ check.checked=progress===100;
+ check.onchange=()=>{
+  isDaily?updateDaily(t.id,check.checked?100:0):
+  updateOnce(t.id,check.checked?100:0);
+ };
+
+ let name=document.createElement('span');
+ name.textContent=t.name;
+ if(progress===100)name.className='done';
+
+ let del=document.createElement('button');
+ del.textContent='×';
+ del.className='secondary';
+ del.onclick=()=>isDaily?removeDaily(t.id):removeOnce(t.id);
+
+ top.append(check,name,del);
+
+ let label=document.createElement('p');
+ label.textContent='Progress: '+progress+'%';
+
+ let slider=document.createElement('input');
+ slider.type='range';
+ slider.min=0;slider.max=100;slider.step=5;
+ slider.value=progress;
+ slider.oninput=()=>label.textContent='Progress: '+slider.value+'%';
+ slider.onchange=()=>{
+  isDaily?updateDaily(t.id,slider.value):updateOnce(t.id,slider.value);
+ };
+
+ let bar=document.createElement('div');
+ bar.className='progress';
+ let fill=document.createElement('div');
+ fill.className='bar';
+ fill.style.width=progress+'%';
+ bar.append(fill);
+
+ let meta=document.createElement('div');
+ meta.className='taskmeta';
+ meta.textContent=isDaily?
+  'Start: '+fmtTime(t.start)+' | Deadline: '+fmtTime(t.deadline)+
+  ' | Reminder: '+fmtTime(t.reminder):
+  'Start: '+fmtDate(t.start)+' | Deadline: '+fmtDate(t.deadline)+
+  ' | Reminder: '+fmtDate(t.reminder);
+
+ div.append(top,label,slider,bar,meta);
+ return div;
 }
 
 function render(){
-let box=document.getElementById('tasks');
-box.innerHTML='';
-tasks.forEach((t,i)=>{
-let div=document.createElement('div');
-div.className='task';
-let check=document.createElement('input');
-check.type='checkbox';
-check.checked=t.done;
-check.onchange=()=>toggleTask(i);
-let span=document.createElement('span');
-span.textContent=t.name;
-if(t.done)span.className='done';
-let del=document.createElement('button');
-del.textContent='×';
-del.onclick=()=>{tasks.splice(i,1);saveTasks()};
-div.append(check,span,del);
-box.append(div);
-});
-let completed=tasks.filter(t=>t.done).length;
-let pct=tasks.length?Math.round(completed/tasks.length*100):0;
-document.getElementById('count').textContent=completed;
-document.getElementById('bar').style.width=pct+'%';
-document.getElementById('percent').textContent=pct+'% tasks completed';
-document.getElementById('report').textContent=
-completed+' of '+tasks.length+' tasks completed. Study: '+study.actual+' hours.';
+ document.getElementById('nameDisplay').textContent=profile.name;
+ document.getElementById('avatarDisplay').textContent=profile.avatar;
+ document.getElementById('profileName').value=profile.name;
+ document.getElementById('profileAvatar').value=profile.avatar;
+
+ document.getElementById('todayDate').textContent=
+ new Date().toLocaleDateString('en-IN',{
+  weekday:'long',day:'numeric',month:'long',year:'numeric'
+ });
+ document.getElementById('profileDate').textContent=day;
+
+ let dailyBox=document.getElementById('dailyTasks');
+ let onceBox=document.getElementById('onceTasks');
+ dailyBox.innerHTML='';
+ onceBox.innerHTML='';
+
+ dailyTemplates.forEach(t=>dailyBox.append(createTaskCard(t,true)));
+ occasional.forEach(t=>onceBox.append(createTaskCard(t,false)));
+
+ if(!dailyTemplates.length)
+  dailyBox.innerHTML='<p class="muted">Add your first daily task!</p>';
+
+ if(!occasional.length)
+  onceBox.innerHTML='<p class="muted">No occasional tasks yet.</p>';
+
+ let all=[
+  ...dailyTemplates.map(t=>dailyRecord(t.id).progress),
+  ...occasional.map(t=>t.progress)
+ ];
+ let completed=all.filter(p=>p===100).length;
+ let pct=all.length?Math.round(completed/all.length*100):0;
+
+ document.getElementById('completed').textContent=completed;
+ document.getElementById('mainBar').style.width=pct+'%';
+ document.getElementById('overallPercent').textContent=pct+'% completed';
+ document.getElementById('remaining').textContent=
+ (all.length-completed)+' tasks remaining';
+
+ document.getElementById('report').textContent=
+ completed+' of '+all.length+' tasks completed today.';
+
+ let dailyCompleted=dailyTemplates.filter(t=>
+ dailyRecord(t.id).progress===100).length;
+
+ document.getElementById('dailyStats').textContent=
+ 'Everyday: '+dailyCompleted+'/'+dailyTemplates.length+
+ ' completed | Occasional: '+
+ occasional.filter(t=>t.progress===100).length+'/'+occasional.length+
+ ' completed';
+
+ renderSchedule();
 }
 
-function updateStudy(){
-let target=Number(document.getElementById('target').value)||0;
-let actual=Number(document.getElementById('actual').value)||0;
-let pct=target>0?Math.round(actual/target*100):0;
-document.getElementById('studyPercent').textContent=pct+'% of target';
-document.getElementById('studyText').textContent=actual+' / '+target+' hours completed';
-}
-document.getElementById('actual').oninput=()=>{
-document.getElementById('slider').value=document.getElementById('actual').value;
-updateStudy();
-};
-document.getElementById('slider').oninput=()=>{
-document.getElementById('actual').value=document.getElementById('slider').value;
-updateStudy();
-};
-document.getElementById('target').oninput=updateStudy;
+function renderSchedule(){
+ let box=document.getElementById('schedule');
+ box.innerHTML='';
 
-function saveStudy(){
-study={
-target:Number(document.getElementById('target').value)||0,
-actual:Number(document.getElementById('actual').value)||0
-};
-localStorage.setItem('study',JSON.stringify(study));
+ let items=[
+  ...dailyTemplates.map(t=>({
+   name:t.name,time:t.start,deadline:t.deadline,
+   progress:dailyRecord(t.id).progress
+  })),
+  ...occasional.map(t=>({
+   name:t.name,time:t.start?new Date(t.start).toTimeString().slice(0,5):'',
+   deadline:t.deadline,progress:t.progress
+  }))
+ ];
+
+ items.sort((a,b)=>(a.time||'99:99').localeCompare(b.time||'99:99'));
+
+ if(!items.length){
+  box.textContent='No scheduled tasks yet.';
+  return;
+ }
+
+ items.forEach(t=>{
+  let div=document.createElement('div');
+  div.className='schedule';
+  let time=document.createElement('b');
+  time.textContent=t.time?'◷ '+fmtTime(t.time):'No start time';
+  let name=document.createElement('p');
+  name.textContent=t.name+' — '+t.progress+'%';
+  div.append(time,name);
+  box.append(div);
+ });
+}
+
+async function enableNotifications(){
+ if(!('Notification' in window)){
+  alert('Notifications not supported');
+  return;
+ }
+ let permission=await Notification.requestPermission();
+ alert(permission==='granted'?'Notifications enabled!':'Permission not granted');
+}
+
+function sendNotification(title,message){
+ if('Notification' in window && Notification.permission==='granted'){
+  new Notification(title,{body:message});
+ }
+}
+
+function checkReminders(){
+ let now=new Date();
+ let changed=false;
+
+ dailyTemplates.forEach(t=>{
+  let r=dailyRecord(t.id);
+  if(r.progress===100)return;
+
+  if(t.reminder&&!r.notified&&now.toTimeString().slice(0,5)>=t.reminder){
+   sendNotification('Daily task reminder',t.name+' is still incomplete.');
+   r.notified=true;changed=true;
+  }
+
+  if(t.deadline&&!r.deadlineNotified&&now.toTimeString().slice(0,5)>=t.deadline){
+   sendNotification('Daily deadline passed',t.name+' is still incomplete.');
+   r.deadlineNotified=true;changed=true;
+  }
+ });
+
+ occasional.forEach(t=>{
+  if(t.progress===100)return;
+
+  if(t.reminder&&!t.notified&&new Date(t.reminder)<=now){
+   sendNotification('Task reminder',t.name+' is still incomplete.');
+   t.notified=true;changed=true;
+  }
+
+  if(t.deadline&&!t.deadlineNotified&&new Date(t.deadline)<=now){
+   sendNotification('Deadline passed',t.name+' is still incomplete.');
+   t.deadlineNotified=true;changed=true;
+  }
+ });
+
+ if(changed){
+  put('dailyHistory',dailyHistory);
+  put('occasionalTasks',occasional);
+ }
+}
+
+function checkNewDay(){
+ if(today()!==day){
+  day=today();
+  render();
+ }
+}
+
 render();
-updateStudy();
-}
-
-document.getElementById('target').value=study.target;
-document.getElementById('actual').value=study.actual;
-document.getElementById('slider').value=study.actual;
-render();
-updateStudy();
+checkReminders();
+setInterval(()=>{
+ checkNewDay();
+ checkReminders();
+},15000);
 </script>
 </body>
 </html>
