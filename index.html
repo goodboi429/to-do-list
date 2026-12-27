@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>to do list</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1220;color:#eef3ff;font-family:Arial,sans-serif;padding:20px}
+header{display:flex;justify-content:space-between;align-items:center}
+h1{font-size:27px}
+small{color:#9eacc5}
+.card{background:#17243a;border:1px solid #293a56;border-radius:17px;padding:17px;margin:17px 0}
+h2{font-size:18px;margin-top:0}
+input,button{font:inherit;border-radius:10px;padding:12px;border:0}
+input{background:#263650;color:white;width:100%;margin:6px 0}
+button{background:#477cff;color:white;font-weight:bold;cursor:pointer;margin:5px 0}
+.task{display:flex;align-items:center;gap:10px;border-bottom:1px solid #33445e;padding:12px 0}
+.task input{width:20px}
+.task span{flex:1}
+.done{text-decoration:line-through;color:#8997ae}
+.progress{height:12px;background:#33445e;border-radius:20px;overflow:hidden}
+#bar{height:100%;background:#5c91ff;width:0%}
+nav{display:flex;justify-content:space-around;position:sticky;bottom:0;background:#101b2d;padding:12px;margin:20px -20px -20px}
+nav button{background:transparent}
+</style>
+</head>
+<body>
+<header>
+<div>
+<small>YOUR PERSONAL PLANNER</small>
+<h1>to do list ✦</h1>
+</div>
+<div>🌙</div>
+</header>
+
+<div class="card">
+<small>TODAY'S OVERVIEW</small>
+<h2 id="date"></h2>
+<p><span id="count">0</span> tasks completed</p>
+<div class="progress"><div id="bar"></div></div>
+<p id="percent">0% completed</p>
+</div>
+
+<div class="card">
+<h2>＋ Add a task</h2>
+<input id="taskInput" placeholder="What do you need to do?">
+<button onclick="addTask()">Add task</button>
+<div id="tasks"></div>
+</div>
+
+<div class="card">
+<h2>📚 Study progress</h2>
+<p>Today's target (hours)</p>
+<input id="target" type="number" min="0.25" step="0.25" value="3">
+<p>Hours completed</p>
+<input id="actual" type="number" min="0" step="0.25" value="0">
+<input id="slider" type="range" min="0" max="12" step="0.25" value="0">
+<h2 id="studyPercent">0% of target</h2>
+<p id="studyText">0 / 3 hours completed</p>
+<button onclick="saveStudy()">Save progress</button>
+</div>
+
+<div class="card">
+<h2>📊 Your productivity</h2>
+<p id="report">Complete tasks and record study hours to see your progress.</p>
+</div>
+
+<nav>
+<button onclick="window.scrollTo(0,0)">⌂ Home</button>
+<button onclick="document.getElementById('taskInput').focus()">☑ Tasks</button>
+<button onclick="document.getElementById('slider').scrollIntoView({behavior:'smooth'})">◷ Progress</button>
+<button onclick="document.getElementById('report').scrollIntoView({behavior:'smooth'})">▤ Reports</button>
+</nav>
+
+<script>
+let tasks=JSON.parse(localStorage.getItem('tasks')||'[]');
+let study=JSON.parse(localStorage.getItem('study')||'{"target":3,"actual":0}');
+
+document.getElementById('date').textContent=
+new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
+
+function saveTasks(){
+localStorage.setItem('tasks',JSON.stringify(tasks));
+render();
+}
+
+function addTask(){
+let input=document.getElementById('taskInput');
+let name=input.value.trim();
+if(!name)return;
+tasks.push({name,done:false});
+input.value='';
+saveTasks();
+}
+
+function toggleTask(i){
+tasks[i].done=!tasks[i].done;
+saveTasks();
+}
+
+function render(){
+let box=document.getElementById('tasks');
+box.innerHTML='';
+tasks.forEach((t,i)=>{
+let div=document.createElement('div');
+div.className='task';
+let check=document.createElement('input');
+check.type='checkbox';
+check.checked=t.done;
+check.onchange=()=>toggleTask(i);
+let span=document.createElement('span');
+span.textContent=t.name;
+if(t.done)span.className='done';
+let del=document.createElement('button');
+del.textContent='×';
+del.onclick=()=>{tasks.splice(i,1);saveTasks()};
+div.append(check,span,del);
+box.append(div);
+});
+let completed=tasks.filter(t=>t.done).length;
+let pct=tasks.length?Math.round(completed/tasks.length*100):0;
+document.getElementById('count').textContent=completed;
+document.getElementById('bar').style.width=pct+'%';
+document.getElementById('percent').textContent=pct+'% tasks completed';
+document.getElementById('report').textContent=
+completed+' of '+tasks.length+' tasks completed. Study: '+study.actual+' hours.';
+}
+
+function updateStudy(){
+let target=Number(document.getElementById('target').value)||0;
+let actual=Number(document.getElementById('actual').value)||0;
+let pct=target>0?Math.round(actual/target*100):0;
+document.getElementById('studyPercent').textContent=pct+'% of target';
+document.getElementById('studyText').textContent=actual+' / '+target+' hours completed';
+}
+document.getElementById('actual').oninput=()=>{
+document.getElementById('slider').value=document.getElementById('actual').value;
+updateStudy();
+};
+document.getElementById('slider').oninput=()=>{
+document.getElementById('actual').value=document.getElementById('slider').value;
+updateStudy();
+};
+document.getElementById('target').oninput=updateStudy;
+
+function saveStudy(){
+study={
+target:Number(document.getElementById('target').value)||0,
+actual:Number(document.getElementById('actual').value)||0
+};
+localStorage.setItem('study',JSON.stringify(study));
+render();
+updateStudy();
+}
+
+document.getElementById('target').value=study.target;
+document.getElementById('actual').value=study.actual;
+document.getElementById('slider').value=study.actual;
+render();
+updateStudy();
+</script>
+</body>
+</html>
